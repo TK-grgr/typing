@@ -25,13 +25,14 @@
     <div class="rank-area">
     <table>
         <tr>
-            <th>順位</th><th>タイピング名</th><th>ユーザー名</th><th>スコア</th><th>入力日</th>
+            <th>順位</th><th>タイピング名</th><th>ユーザー名</th><th>所属校</th><th>スコア</th><th>入力日</th>
         </tr>
         @foreach ($results as $index => $result)
         <tr class="center-item">
             <td>{{ $index+  1 }}位</td>
             <td>{{ $result->question?->title ?? '削除済み問題' }}</td>
             <td>{{ $result->user?->name ?? '削除済みユーザー' }}</td>
+            <td>{{ $result->user->school->name }}</td>
             <td>{{ $result->score }}</td>
             <td>{{ $result->created_at->format('Y/m/d') }}</td>
         </tr>
@@ -42,6 +43,7 @@
     <td>{{ $myRank }}位</td>
     <td>{{ $myResult->question?->title ?? '削除済み問題' }}</td>
     <td>{{ $myResult->user->name }}</td>
+    <td>{{ $result->user->school->name }}</td>
     <td>{{ $myResult->score }}</td>
     <td>{{ $myResult->created_at->format('Y/m/d') }}</td>
 </tr>
