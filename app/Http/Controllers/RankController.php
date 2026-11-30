@@ -38,7 +38,7 @@ class RankController extends Controller
             ],
         ];
 
-        $results = Result::with(['user','question'])->
+        $results = Result::with(['user.school','question'])->
         whereHas('question',function ($query) use ($type,$level) {
             $query->where('type',$type)->where('level',$level);
 
