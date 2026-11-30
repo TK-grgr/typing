@@ -12,7 +12,7 @@ class Detail extends Model
 
     'text',
 
-    'roman',
+    'reading',
 
 ];
 
