@@ -94,9 +94,9 @@
                     name="text"
                     rows="10"
                     required
-                    placeholder="例:おはようございます
-こんにちは
-こんばんは">{{ old('text') }}</textarea>
+                    placeholder="例:春の木漏れ日
+桜通り
+今夜は冷えますね">{{ old('text') }}</textarea>
 
                 @error('text')
                     <div style="color:red">{{ $message }}</div>
@@ -113,9 +113,9 @@
                 <textarea
                     name="reading"
                     rows="10"
-                    placeholder="例:おはようございます
-こんにちは
-こんばんは">{{ old('reading') }}</textarea>
+                    placeholder="例:はるのこもれび
+さくらどおり
+こんやはひえますね">{{ old('reading') }}</textarea>
 
                 @error('reading')
                     <div style="color:red">{{ $message }}</div>
