@@ -53,7 +53,7 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
     const guide = { hidden: true, replaceChildren(...children) { this.children = children; } };
     const control = () => ({ disabled: true, addEventListener(name, callback) { this[name] = callback; } });
     const keyboardInput = practice ? { ...control(), hidden: true, value: '',
-        focus() {}, blur() {}, setSelectionRange() {} } : undefined;
+        focus() { this.focusCalls = (this.focusCalls ?? 0) + 1; }, blur() {}, setSelectionRange() {} } : undefined;
     const previous = control(), next = control();
     const counts = { typo: { textContent: '0' }, omission: { textContent: '0' }, extra: { textContent: '0' } };
     const prompt = { hidden: false }, clock = { textContent: '00:00' };
@@ -415,6 +415,102 @@ function reloadGame(game, options = {}) {
         attempt: 'new-token-from-reload', ...options,
     });
 }
+
+function pressEditorEnter(game, options = {}) {
+    let prevented = false;
+    game.keyboardInput.keydown?.({ key: 'Enter', code: 'Enter', preventDefault() { prevented = true; }, ...options });
+    return prevented;
+}
+
+// 変換確定がkeydownより先に通知された場合も、同じEnterでは移動しない。
+test('practice word advances on a fresh Enter after IME confirmation', () => {
+    const game = startGame(practiceWords, 0.999);
+    assert.equal(pressEditorEnter(game), false);
+    game.flushTimers();
+    assert.equal(game.prompt.hidden, false);
+    game.type(' ');
+    game.keyboardInput.compositionstart();
+    game.enter('しんぶん', { isComposing: true });
+    assert.equal(pressEditorEnter(game), false);
+    assert.equal(pressEditorEnter(game, { isComposing: true }), false);
+    game.keyboardInput.compositionend();
+    game.enter('新聞');
+    assert.equal(pressEditorEnter(game, { keyCode: 229 }), false);
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    assert.equal(game.text.textContent, '新聞');
+    assert.equal(game.keyboardInput.value, '新聞');
+    assert.equal(game.keyboardInput.focusCalls, 1);
+    assert.equal(pressEditorEnter(game, { repeat: true }), true);
+    game.flushTimers();
+    assert.equal(game.text.textContent, '新聞');
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    assert.equal(game.text.textContent, '学校');
+    assert.equal(game.keyboardInput.value, '');
+    assert.equal(game.keyboardInput.focusCalls, 2);
+});
+
+test('practice word Enter keeps answers, ignores holds, and shares the button save path', async () => {
+    const game = startGame(practiceWords, 0.999);
+    game.type(' ');
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    assert.equal(game.text.textContent, '学校');
+    game.previous.click();
+    game.flushTimers();
+    assert.equal(game.keyboardInput.value, '');
+    game.enter('新X!');
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    assert.equal(game.counts.typo.textContent, '1');
+    assert.equal(game.counts.extra.textContent, '1');
+    for (let repeat = 0; repeat < 3; repeat++) {
+        assert.equal(pressEditorEnter(game, { repeat: true }), true);
+        game.flushTimers();
+    }
+    assert.equal(game.requests.length, 0);
+    game.previous.click();
+    game.flushTimers();
+    assert.equal(game.keyboardInput.value, '新X!');
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    assert.equal(game.text.textContent, '学校');
+    game.advance(2500);
+    assert.equal(pressEditorEnter(game), true);
+    game.next.click();
+    game.flushTimers();
+    assert.equal(pressEditorEnter(game), false);
+    assert.equal(game.requests.length, 1);
+    await flushPromises();
+    const buttonGame = startGame(practiceWords, 0.999);
+    buttonGame.type(' ');
+    buttonGame.enter('新X!');
+    buttonGame.next.click();
+    buttonGame.flushTimers();
+    buttonGame.advance(2500);
+    buttonGame.next.click();
+    buttonGame.flushTimers();
+    await flushPromises();
+    assert.equal(game.requests[0].options.body, buttonGame.requests[0].options.body);
+    assert.equal(game.navigations.length, 1);
+    assert.equal(loadResult(game.navigations[0], game.session).omission, '2 文字');
+});
+
+test('practice long leaves Enter to native IME and line breaks', () => {
+    const game = startGame(new URL('http://localhost/typing/game?mode=practice&type=long&set=12'), 0.999);
+    game.type(' ');
+    const original = game.text.textContent;
+    game.keyboardInput.compositionstart();
+    assert.equal(pressEditorEnter(game, { isComposing: true }), false);
+    game.keyboardInput.compositionend();
+    assert.equal(pressEditorEnter(game), false);
+    game.enter('明日\n学校');
+    game.flushTimers();
+    assert.equal(game.text.textContent, original);
+    assert.equal(game.keyboardInput.value, '明日\n学校');
+    assert.equal(game.requests.length, 0);
+});
 
 test('reloading before SPACE keeps the order, original attempt and waiting clock', async () => {
     const game = startGame(practiceWords, 0.999);

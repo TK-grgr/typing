@@ -183,6 +183,7 @@
     // 実践では標準のIMEと編集操作を使い、確定済みの回答だけを集計・保存する。
     if (practice) {
         let composing = false;
+        let settlingComposition = false;
         let pendingMove = 0;
         let flushTimer;
         const recordAnswer = () => {
@@ -195,6 +196,7 @@
             clearTimeout(flushTimer);
             // compositionendの後に届く最終inputも待ってから、問題を切り替える。
             flushTimer = setTimeout(() => {
+                settlingComposition = false;
                 if (composing || abandoned || finished) return;
                 if (!pendingMove) {
                     recordAnswer();
@@ -223,6 +225,7 @@
         keyboardInput.addEventListener('compositionstart', () => { composing = true; });
         keyboardInput.addEventListener('compositionend', () => {
             composing = false;
+            settlingComposition = true;
             flushMove();
         });
         keyboardInput.addEventListener('input', event => { if (!event.isComposing) recordAnswer(); });
@@ -232,6 +235,17 @@
         keyboardInput.addEventListener('beforeinput', event => {
             if (['insertFromPaste', 'insertFromDrop', 'insertFromYank'].includes(event.inputType)) event.preventDefault();
         });
+        if (identity.type === 'word') {
+            // IMEの確定と同じイベント処理中のEnterは進行に使わず、次の押下でボタンと同じ処理を呼ぶ。
+            keyboardInput.addEventListener('keydown', event => {
+                if (event.key !== 'Enter' || !ready || startedAt === null || finished || abandoned || event.defaultPrevented ||
+                    event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+                    composing || event.isComposing || event.keyCode === 229) return;
+
+                event.preventDefault();
+                if (!event.repeat && !settlingComposition) move(1);
+            });
+        }
         previousButton.addEventListener('click', () => move(-1));
         nextButton.addEventListener('click', () => move(1));
     }
