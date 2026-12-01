@@ -48,7 +48,7 @@
     <td>{{ $myResult->created_at->format('Y/m/d') }}</td>
 </tr>
     @else
-        <td colspan = 5>このモードの記録はありません</td>
+        <td colspan = 6>このモードの記録はありません</td>
     @endif
     </tr>
     </table>
