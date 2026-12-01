@@ -9,10 +9,7 @@
     <div class="edit-card">
 
         <form
-            action="{{ route(
-                'questions.update',
-                $question->id
-            ) }}"
+            action="{{ route('questions.update', $question->id) }}"
             method="POST">
 
             @csrf
@@ -27,20 +24,11 @@
                 <input
                     type="text"
                     name="title"
-                    value="{{ $question->title }}">
+                    value="{{ old('title', $question->title) }}">
 
-            </div>
-
-            <div class="form-group">
-
-                <label>
-                    問題番号
-                </label>
-
-                <input
-                    type="number"
-                    name="no"
-                    value="{{ $question->no }}">
+                @error('title')
+                    <div style="color:red">{{ $message }}</div>
+                @enderror
 
             </div>
 
@@ -50,25 +38,25 @@
                     モード
                 </label>
 
-                <select name="level" id = "level">
+                <select name="level" id="level">
 
                     <option
                         value="1"
-                        {{ $question->level == 1 ? 'selected' : '' }}>
-
+                        {{ old('level', $question->level) == 1 ? 'selected' : '' }}>
                         実践
-
                     </option>
 
                     <option
                         value="2"
-                        {{ $question->level == 2 ? 'selected' : '' }}>
-
+                        {{ old('level', $question->level) == 2 ? 'selected' : '' }}>
                         ゲーム
-
                     </option>
 
                 </select>
+
+                @error('level')
+                    <div style="color:red">{{ $message }}</div>
+                @enderror
 
             </div>
 
@@ -82,34 +70,41 @@
 
                     <option
                         value="1"
-                        {{ $question->type == 1 ? 'selected' : '' }}>
-
+                        {{ old('type', $question->type) == 1 ? 'selected' : '' }}>
                         長文
-
                     </option>
 
                     <option
                         value="2"
-                        {{ $question->type == 2 ? 'selected' : '' }}>
-
+                        {{ old('type', $question->type) == 2 ? 'selected' : '' }}>
                         短文
-
                     </option>
+
                 </select>
+
+                @error('type')
+                    <div style="color:red">{{ $message }}</div>
+                @enderror
+
             </div>
+
             <div class="form-group">
+
                 <label>
                     公開状態
                 </label>
+
                 <select name="release">
+
                     <option
                         value="1"
-                        {{ $question->release == 1 ? 'selected' : '' }}>
+                        {{ old('release', $question->release) == 1 ? 'selected' : '' }}>
                         公開
                     </option>
+
                     <option
                         value="0"
-                        {{ $question->release == 0 ? 'selected' : '' }}>
+                        {{ old('release', $question->release) == 0 ? 'selected' : '' }}>
                         非公開
                     </option>
 
@@ -125,30 +120,51 @@
 
                 <textarea
                     name="text"
-                    rows="12">{{ $text }}</textarea>
+                    rows="12" placeholder="例:春の木漏れ日
+桜通り
+今夜は冷えますね">{{ old('text', $text) }}</textarea>
+
+                @error('text')
+                    <div style="color:red">{{ $message }}</div>
+                @enderror
 
             </div>
+
             <div
-    class="form-group"
-    id="readingArea"
-    style="display:none;"
->
+                class="form-group"
+                id="readingArea"
+                style="display:none;">
 
-    <label>
-        読み仮名
-    </label>
+                <label>
+                    読み仮名
+                </label>
 
-    <textarea
-        name="reading"
-        rows="10"
-        placeholder="例:おはようございます
-こんにちは
-こんばんは">{{ $reading }}</textarea>
-</div>
+                <textarea
+                    name="reading"
+                    rows="10"
+                    placeholder="例:はるのこもれび
+さくらどおり
+こんやはひえますね">{{ old('reading', $reading) }}</textarea>
+
+                @error('reading')
+                    <div style="color:red">{{ $message }}</div>
+                @enderror
+
+            </div>
+
             <div class="btn-area">
-                <a href="{{ route('questions.index') }}"
-                    class="back-btn">一覧へ戻る</a>
-                <button type="submit" class="save-btn">更新</button>
+
+                <a
+                    href="{{ route('questions.index') }}"
+                    class="back-btn">
+                    一覧へ戻る
+                </a>
+
+                <button
+                    type="submit"
+                    class="save-btn">
+                    更新
+                </button>
 
             </div>
 
@@ -161,10 +177,7 @@
             </h3>
 
             <form
-                action="{{ route(
-                    'questions.destroy',
-                    $question->id
-                ) }}"
+                action="{{ route('questions.destroy', $question->id) }}"
                 method="POST">
 
                 @csrf
@@ -173,9 +186,7 @@
                 <button
                     type="submit"
                     class="delete-btn"
-                    onclick="return confirm(
-                        '本当に削除しますか？'
-                    )">
+                    onclick="return confirm('本当に削除しますか？')">
 
                     問題を削除する
 
@@ -188,6 +199,7 @@
     </div>
 
 </div>
+
 <script>
 
 const levelSelect =
@@ -196,14 +208,14 @@ const levelSelect =
 const readingArea =
     document.getElementById('readingArea');
 
-function toggleReadingArea(){
+function toggleReadingArea() {
 
-    if(levelSelect.value === '2'){
+    if (levelSelect.value === '2') {
 
         readingArea.style.display =
             'block';
 
-    }else{
+    } else {
 
         readingArea.style.display =
             'none';
