@@ -28,7 +28,7 @@
             <th>順位</th><th>タイピング名</th><th>ユーザー名</th><th>所属校</th><th>スコア</th><th>入力日</th>
         </tr>
         @foreach ($results as $index => $result)
-        <tr class="center-item">
+        <tr class="center-item {{ $result->user_id === auth()->id() ? 'is-me' : '' }}">
             <td>{{ $index+  1 }}位</td>
             <td>{{ $result->question?->title ?? '削除済み問題' }}</td>
             <td>{{ $result->user?->name ?? '削除済みユーザー' }}</td>
