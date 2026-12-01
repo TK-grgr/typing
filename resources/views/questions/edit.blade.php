@@ -120,7 +120,9 @@
 
                 <textarea
                     name="text"
-                    rows="12">{{ old('text', $text) }}</textarea>
+                    rows="12" placeholder="例:春の木漏れ日
+桜通り
+今夜は冷えますね">{{ old('text', $text) }}</textarea>
 
                 @error('text')
                     <div style="color:red">{{ $message }}</div>
@@ -140,9 +142,9 @@
                 <textarea
                     name="reading"
                     rows="10"
-                    placeholder="例:おはようございます
-こんにちは
-こんばんは">{{ old('reading', $reading) }}</textarea>
+                    placeholder="例:はるのこもれび
+さくらどおり
+こんやはひえますね">{{ old('reading', $reading) }}</textarea>
 
                 @error('reading')
                     <div style="color:red">{{ $message }}</div>
