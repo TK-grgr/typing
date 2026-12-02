@@ -49,15 +49,13 @@ class QuestionController extends Controller
 
         $question = Question::create($data);
 
-        $textLines = preg_split(
-            "/\r\n|\n|\r/",
-            trim($request->text ?? '')
-        );
-
-        $readingLines = preg_split(
-            "/\r\n|\n|\r/",
-            trim($request->reading ?? '')
-        );
+if ($request->type == 1) {
+    $textLines = [preg_replace("/\r\n|\n|\r/",'',trim($request->text ?? ''))];
+    $readingLines = [preg_replace("/\r\n|\n|\r/",'',trim($request->reading ?? ''))];
+        } else {
+    $textLines = preg_split("/\r\n|\n|\r/",trim($request->text ?? ''));
+    $readingLines = preg_split("/\r\n|\n|\r/",trim($request->reading ?? ''));
+}
 
         foreach ($textLines as $i => $line) {
 
