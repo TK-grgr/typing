@@ -19,7 +19,7 @@ class LoginController extends Controller
         if(Auth::attempt($credentials)){
             $request->session()->regenerate();
             //ログイン後のページを入れる
-            return redirect('/top');
+            return redirect('/top')->with('message','ログインしました');
             //ログイン後ページの認証機能は未設定
             
         }

@@ -89,12 +89,14 @@ table {
 .nav-menu a:hover{
     color: #5156B8;
 }
-/* .left-nav-text{
-    margin-right: auto;
-    padding-right: 32px;
-    border-right: 2px solid #bdbdbd;
-
-} */
+.success-message{
+    background: #e8f5e9;
+    color: #2e7d32;
+    border: 1px solid #a5d6a7;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 15px 0 20px;
+}
 /* ログイン・新規登録フォーム */
 #login{
     background-color: #ECEEF2;
