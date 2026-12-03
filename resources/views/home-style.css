@@ -1,0 +1,58 @@
+header {
+    background-color: #D9D9D9;
+    /* height: 159px; */
+    height: 105px;
+}
+img {
+    width: auto;
+    height: 140px;
+    position: relative;
+    /* top: -105px; */
+    top: -35px;
+}
+body {
+    margin: 0;
+    padding: 0;
+}
+
+.profi {
+    display: block;
+    width: 120px;
+    padding: 15px 20px;
+    background-color: #D9D9D9;
+    color: black;
+    text-decoration: none;
+    border-radius: 5px 0 0 5px;
+    margin-top: 2%;
+    margin-left: auto;
+    margin-right: 0%;
+}
+
+button{
+    border-radius: 5px;
+    background-color: #D9D9D9;
+    height: 75px; 
+}
+
+.b1 {
+    margin-left: 38.3%;
+    margin-top: 4%;
+}
+
+.b1-main {
+    /* margin-right: 5%; */
+    margin-right: 27px;
+    width: 220px;
+}
+
+.b1-sab {
+    margin-right: auto;
+    width: 75px;
+}
+
+.b2 {
+    margin-top: 3%;
+    margin-left: 38.3%;
+    display: block;
+    width: 325px;
+}
