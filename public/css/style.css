@@ -97,6 +97,26 @@ table {
     padding: 12px;
     margin: 15px 0 20px;
 }
+
+.box-shadow {/*背景が凹んでる風に見せる*/
+    height: 30px;
+    box-shadow: inset 0px 0px 5px 1px rgba(0, 0, 0, 0.2);
+    background-color: #f7f7f7;
+    padding-top: 5px;
+}
+.box-shadow ol{
+    margin-top: 1px;
+}
+
+.flex-box{/*横並び用*/
+    display: flex;
+    flex-wrap: wrap;
+    list-style: none;
+}
+.flex-box a{
+    color: black;
+    text-decoration: none;
+}
 /* ログイン・新規登録フォーム */
 #login{
     background-color: #ECEEF2;

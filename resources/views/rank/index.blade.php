@@ -1,8 +1,14 @@
 @extends('layouts.app') 
 @section('main')
+<div class="box-shadow">
+            <ol class="flex-box">
+                <li><a href="{{ route('top') }}">HOME&emsp;</a></li><!--&emsp;で全角一文字分の空白を空けられる-->
+                <li><a href="{{ route('Rank.index') }}">≫&emsp;Ranking&emsp;</a></li>
+            </ol>
+        </div>
 <div class="wrapper">
     <div class="blank"></div>
-    <div class="blank"></div>
+    <h1>ランキング</h1>
     <div class="blank"></div>
     <div class="rank-tabs">
     @foreach($tabs as $tab)
