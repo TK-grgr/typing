@@ -8,7 +8,7 @@
         </div>
 <div class="wrapper">
     <div class="blank"></div>
-    <div class="blank"></div>
+    <h1>プロフィール</h1>
     <div class="blank"></div>
         <div class="profile">
             <div class="profile-top">
