@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Result;
 
 class ProfileController extends Controller
 {
@@ -14,7 +15,28 @@ class ProfileController extends Controller
     public function index()
     {
         $profiles = User::with('result')->where('id',Auth::id())->first();
-        return view('profile.index',compact('profiles'));
+        $results = Result::where('id',Auth::id())->get();
+        $totalcorrect = Result::where('user_id',Auth::id())->sum('correct');
+        $totalmiss = Result::where('user_id',Auth::id())->sum('miss');
+        $avgscore = Result::where('user_id',Auth::id())->avg('score');
+        $avgscore = $avgscore ? round($avgscore) : 0;
+        $longPractice = Result::where('user_id', Auth::id())->whereHas('question', function ($query) {
+        $query->where('level', 1)
+              ->where('type', 1);
+        })->max('score');
+        $shortPractice = Result::where('user_id', Auth::id())->whereHas('question', function ($query) {
+        $query->where('level', 1)
+              ->where('type', 2);
+        })->max('score');
+        $longGame = Result::where('user_id', Auth::id())->whereHas('question', function ($query) {
+        $query->where('level', 2)
+              ->where('type', 1);
+        })->max('score');
+        $shortGame = Result::where('user_id', Auth::id())->whereHas('question', function ($query) {
+        $query->where('level', 2)
+              ->where('type', 2);
+        })->max('score');
+        return view('profile.index',compact('profiles','longPractice','shortPractice','longGame','shortGame','totalcorrect','totalmiss','avgscore'));
     }
 
     /**
