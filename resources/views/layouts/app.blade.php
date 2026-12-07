@@ -7,7 +7,7 @@
 <link href="{{ asset('css/style.css') }}" rel="stylesheet">
 <title>TypeUp</title>
 </head>
-<body>
+<body class="{{ Auth::user()->theme ?? 'light' }}">
     <nav class="nav">
         <div class="nav-logo">
             <a href="{{ route('top') }}">

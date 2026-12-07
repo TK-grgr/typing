@@ -566,3 +566,86 @@ table {
 
     resize: vertical;
 }
+/* ダークモード */
+body.dark{
+    background:#1f1f1f;
+    color:#fff;
+}
+
+body.dark .nav{
+    background:#2a2a2a;
+}
+body.dark .nav a{
+    color: #fff;
+}
+body.dark .nav a:hover{
+    color: #5156B8;
+}
+
+body.dark .login-form,
+body.dark .edit-card,
+body.dark .result-card,
+body.dark .question-card,
+body.dark .setting-card{
+    background:#2f2f2f;
+    color:#fff;
+}
+
+body.dark .top-card{
+    background:#2f2f2f;
+    color:#fff;
+    border-color:#555;
+}
+
+body.dark .profile{
+    border-color:#555;
+}
+
+body.dark .key{
+    background:#3a3a3a;
+    color:#fff;
+    border-color:#666;
+}
+
+body.dark input,
+body.dark textarea,
+body.dark select{
+    background-color:#2f2f2f;
+    color:#ffffff;
+    border-color:#555;
+}
+
+body.dark .box-shadow {/*背景が凹んでる風に見せる*/
+    background-color: #2f2f2f;
+}
+body.dark .flex-box a{
+    color: white;
+
+}
+body.dark .typing-tab{
+    color: white;
+    background-color: #2f2f2f;
+}
+body.dark .typing-tab:hover{
+    background-color: #1f1f1f;
+}
+body.dark .profile-btn{
+    color: white;
+}
+body.dark .is-me{
+    background-color: #3f3f3f;
+}
+body.dark .my-rank td{
+    background-color: #3f3f3f;
+    
+}
+body.dark .rank-tab{
+    background-color: #1f1f1f;
+    color: white;
+}
+body.dark .rank-tab.active{
+    border-color: white;
+}
+body.dark .rank-tab:hover{
+    background-color: #2f2f2f;
+}
