@@ -15,6 +15,7 @@ use App\Http\Controllers\TypingController;
 use App\Http\Controllers\TypingGameController;
 use App\Http\Controllers\TypingResultController;
 use App\Http\Controllers\TypingResultStoreController;
+use App\Http\Controllers\SettingController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -59,4 +60,6 @@ Route::resource('questions',QuestionController::class);
     Route::post('/typing/game/resume', [TypingGameController::class, 'resume'])->name('typing.game.resume');
     Route::get('/typing/result', [TypingResultController::class, 'show'])->name('typing.result');
     Route::post('/typing/result', TypingResultStoreController::class)->name('typing.result.store');
+    Route::get('/setting',[SettingController::class,'edit'])->name('setting.edit');
+    Route::put('/setting/update',[SettingController::class,'update'])->name('setting.update');
 });
