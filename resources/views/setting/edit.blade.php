@@ -14,8 +14,8 @@
         @csrf
         @method('PUT')
 
-        <div class="setting-card">
-            <div class="setting-row">
+            <div class="setting-card">
+            {{-- <div class="setting-row">
                 <label for="showkana">かな表示</label>
                 <label class="power-switch {{ $user->showkana ? 'on' : '' }}">
                     <input
@@ -58,7 +58,7 @@
                     >
                     <span class="knob"></span>
                 </label>
-            </div>
+            </div> --}}
 
             <div class="setting-row">
                 <label for="theme">テーマ</label>
