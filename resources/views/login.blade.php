@@ -12,6 +12,11 @@
         <div class="blank"></div>
         <div class="login-form">
             <h2>ログイン</h2>
+            @if(session('message'))
+        <div class="success-message">
+            {{ session('message') }}
+        </div>
+        @endif
             <form action="{{ route('login_store') }}" method="POST">
                 @csrf
 

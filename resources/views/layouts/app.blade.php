@@ -7,7 +7,7 @@
 <link href="{{ asset('css/style.css') }}" rel="stylesheet">
 <title>TypeUp</title>
 </head>
-<body>
+<body class="{{ Auth::user()->theme ?? 'light' }}">
     <nav class="nav">
         <div class="nav-logo">
             <a href="{{ route('top') }}">
@@ -21,11 +21,12 @@
                         <li><a href="{{ route('Rank.index') }}">ランキング</a></li>
                         <li><a href="{{ route('questions.create') }}">問題作成</a></li>
                         <li><a href="{{ route('Profile.index') }}" >プロフィール</a></li>
+                        <li><a href="{{ route('setting.edit') }}" >設定</a></li>
                         @if (Auth::check() && Auth::user()->role == 1)
                         <li><a href="{{ route('admin.index') }}">設定/管理</a></li>
                         @endif
                         <li><a href="{{ route('logout') }}" 
-                                onclick="event.preventDefault(); document.getElementById('logout-form').submit();" 
+                                onclick="event.preventDefault(); if (confirm('ログアウトしますか？')) {document.getElementById('logout-form').submit();}"
                                 class="nav-menu-end">
                                     <span class="red-text">ログアウト</span>
                                 </a>

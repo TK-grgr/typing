@@ -51,12 +51,13 @@ class QuestionRequest extends FormRequest
 
             $textLines = preg_split("/\r\n|\n|\r/", trim($this->text ?? ''));
             $readingLines = preg_split("/\r\n|\n|\r/", trim($this->reading ?? ''));
-
-            if (count($textLines) !== count($readingLines)) {
-                $validator->errors()->add(
-                    'reading',
-                    '問題文と読みの行数が一致していません。'
-                );
+            if((int)$this->type == 2){
+                if (count($textLines) !== count($readingLines)) {
+                    $validator->errors()->add(
+                        'reading',
+                        '問題文と読みの行数が一致していません。'
+                    );
+                }
             }
         });
     }

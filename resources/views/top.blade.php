@@ -3,15 +3,66 @@ use Illuminate\Support\Facades\Auth;
 @endphp
 @extends('layouts.app') 
 @section('main') 
-<div class="wrapper">
-    <div class="flex-item">
-        <a href="{{ route('typing.select') }}">タイピング</a>
-        <a href="{{ route('Rank.index') }}">ランキング</a>
+ <!DOCTYPE html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="home-style.css">
+    <title>仮</title>
+</head>
+<body>
+    <a href="{{ route('Profile.index') }}" class="profi">{{ $name }}</a>
+    <div class="b1">
+        <button class="b1-main" onclick="location.href='{{ route('typing.select') }}'">タイピング</button>
+        <button class="b1-sab" onclick="location.href='{{ route('Rank.index') }}'">🏆</button>
     </div>
-    <a href="{{ route('questions.create') }}">メニュー作成</a>
+    <button class="b2"onclick="location.href='{{ route('questions.create') }}'">メニュー作成</button>
     @if (Auth::check() && Auth::user()->role == 1)
-        <a href="{{ route('admin.index') }}">設定管理</a>
+    <button class="b2"onclick="location.href='{{ route('admin.index') }}'">設定・管理</button>
     @endif
-    
-</div>
+</body>
+<style>
+
+.profi {
+    display: block;
+    width: 120px;
+    padding: 15px 20px;
+    background-color: #D9D9D9;
+    color: black;
+    text-decoration: none;
+    border-radius: 5px 0 0 5px;
+    margin-top: 2%;
+    margin-left: auto;
+    margin-right: 0%;
+}
+
+button{
+    border-radius: 5px;
+    background-color: #D9D9D9;
+    height: 75px; 
+}
+
+.b1 {
+    margin-left: 38.3%;
+    margin-top: 4%;
+}
+
+.b1-main {
+    /* margin-right: 5%; */
+    margin-right: 27px;
+    width: 220px;
+}
+
+.b1-sab {
+    margin-right: auto;
+    width: 75px;
+}
+
+.b2 {
+    margin-top: 3%;
+    margin-left: 38.3%;
+    display: block;
+    width: 325px;
+}
+</style>
 @endsection

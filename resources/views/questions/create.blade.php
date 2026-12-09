@@ -1,7 +1,12 @@
 @extends('layouts.app')
 
 @section('main')
-
+<div class="box-shadow">
+            <ol class="flex-box">
+                <li><a href="{{ route('top') }}">HOME&emsp;</a></li><!--&emsp;で全角一文字分の空白を空けられる-->
+                <li><a href="{{ route('questions.create') }}">≫&emsp;Question&emsp;</a></li>
+            </ol>
+        </div>
 <div class="wrapper">
     <h1>タイピング問題作成</h1>
 
