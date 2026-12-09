@@ -253,6 +253,54 @@
     outline-offset: 4px;
 }
 
+/* 共通レイアウトが設定したテーマに、選択画面の配色を合わせる。 */
+body.dark.typing-select-page {
+    color-scheme: dark;
+    background: #1f1f1f;
+}
+
+body.dark .typing-select {
+    --selection-blue: #456b8a;
+    --selection-text: #f1f2f4;
+    --selection-border: #737b85;
+    color: var(--selection-text);
+}
+
+body.dark .typing-select :is(.typing-select__tab, .typing-select__question, .typing-select__action) {
+    border-color: var(--selection-border);
+    background: #2f2f2f;
+    color: var(--selection-text);
+}
+
+body.dark .typing-select :is(.typing-select__tab[aria-selected="true"], .typing-select__question[aria-pressed="true"]):enabled {
+    border-color: #85a4bf;
+    background: var(--selection-blue);
+    color: #fff;
+}
+
+body.dark .typing-select :is(.typing-select__tab[aria-selected="false"], .typing-select__question[aria-pressed="false"]):hover:enabled {
+    background: #404952;
+}
+
+body.dark .typing-select :is(.typing-select__tab, .typing-select__question, .typing-select__action):disabled {
+    border-color: #626872;
+    background: #25282c;
+    color: #b6bcc3;
+}
+
+body.dark .typing-select__panel {
+    border-color: var(--selection-border);
+}
+
+body.dark .typing-select__choices::after,
+body.dark .typing-select__divider {
+    background: var(--selection-border);
+}
+
+body.dark .typing-select :is(button, .typing-select__question-list):focus-visible {
+    outline-color: #cbe8ff;
+}
+
 @media (max-width: 900px) {
     .typing-select-page > .nav {
         flex-wrap: wrap;

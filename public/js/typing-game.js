@@ -120,7 +120,7 @@
     // 入力済み部分、残りのガイド、次に受け付けるキーの黄色表示を更新する。
     function render() {
         const done = document.createElement('span');
-        done.style.color = '#777';
+        done.className = 'typing-game__entered';
         done.textContent = state.typed.toUpperCase();
         const remaining = state.complete ? '' : state.remaining;
         guide.replaceChildren(done, document.createTextNode(remaining.toUpperCase()));

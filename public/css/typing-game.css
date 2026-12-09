@@ -134,6 +134,10 @@
     letter-spacing: clamp(3px, 0.55vw, 8px);
 }
 
+.typing-game__entered {
+    color: #767676;
+}
+
 /* キーボードの外枠と、キーを配置するための余白を定義する。 */
 .typing-game__keyboard {
     --keyboard-padding-top: clamp(16px, 3.52dvh, 38px);
@@ -345,6 +349,88 @@
     visibility: hidden;
 }
 */
+
+/* body.dark を使い、ゲームのキー案内と実践の入力欄をそれぞれ着色する。 */
+body.dark.typing-game-page {
+    color-scheme: dark;
+    background: #1f1f1f;
+}
+
+body.dark .typing-game {
+    --game-text: #f4f5f6;
+    --game-surface: #2f2f2f;
+    --game-border: #737b85;
+    background: #1f1f1f;
+    color: var(--game-text);
+}
+
+body.dark .typing-game__mode,
+body.dark .typing-game .typing-game__keyboard {
+    background: var(--game-surface);
+    border-color: var(--game-border);
+}
+
+body.dark .typing-game__entered {
+    color: #aeb8c2;
+}
+
+body.dark .typing-game__keyboard .typing-game__keyboard-input {
+    background: var(--game-surface);
+    color: var(--game-text);
+    caret-color: var(--game-text);
+}
+
+body.dark .typing-game__keyboard-input::selection {
+    background: #315a7a;
+    color: #fff;
+}
+
+body.dark .typing-game__ime-warning {
+    color: #ffb7a8;
+}
+
+body.dark .typing-game__key {
+    border-color: var(--game-border);
+    background: #3a3a3a;
+    color: var(--game-text);
+}
+
+body.dark .typing-game__key.is-next { background: #f2d16b; color: #202020; }
+body.dark .typing-game__key.is-pressed { background: #58646f; color: #fff; }
+body.dark .typing-game__key.is-correct { background: #79c8ed; color: #202020; }
+body.dark .typing-game__key.is-wrong { background: #f39295; color: #202020; }
+
+body.dark .typing-game__key--enter,
+body.dark .typing-game__key--enter.is-pressed {
+    background: transparent;
+}
+
+body.dark .typing-game__key--enter.is-pressed path {
+    fill: #58646f;
+}
+
+body.dark .typing-game__key-label {
+    color: inherit;
+}
+
+body.dark .typing-game__actions :is([data-typing-exit], button) {
+    border-color: var(--game-border);
+    background: #3a3a3a;
+    color: var(--game-text);
+}
+
+body.dark .typing-game__actions :is([data-typing-exit], button):hover:not(:disabled) {
+    background: #4b5660;
+}
+
+body.dark .typing-game__actions button:disabled {
+    background: #25282c;
+    color: #b6bcc3;
+}
+
+body.dark .typing-game__actions :is([data-typing-exit], button):focus-visible {
+    outline-color: #cbe8ff;
+}
 
 @media (max-width: 900px) {
     .typing-game-page > .nav {

@@ -27,6 +27,7 @@ foreach ([
     '2026_10_30_010756_create_questions_table.php',
     '2026_10_30_014401_create_details_table.php',
     '2026_10_30_024221_create_users_table.php',
+    '2026_12_04_045220_add_settings_to_users_table.php',
 ] as $migration) {
     (require database_path('migrations/'.$migration))->up();
 }
@@ -76,7 +77,11 @@ foreach ($fixtures as [$id, $type, $level, $release, $title, $lines]) {
 if (($argv[2] ?? '') !== 'guest') {
     $email = 'typing-test@example.test';
     $password = 'test-only-password';
-    User::create(['name' => 'Typing Test', 'email' => $email, 'password' => Hash::make($password), 'school_id' => 1, 'class_id' => 1]);
+    $user = User::create(['name' => 'Typing Test', 'email' => $email, 'password' => Hash::make($password), 'school_id' => 1, 'class_id' => 1]);
+    if (($argv[2] ?? '') === 'dark') {
+        $user->theme = 'dark';
+        $user->save();
+    }
     if (($argv[2] ?? '') === 'different-user') {
         $email = 'typing-other@example.test';
         User::create(['name' => 'Other Typing Test', 'email' => $email, 'password' => Hash::make($password), 'school_id' => 1, 'class_id' => 1]);
