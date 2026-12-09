@@ -45,6 +45,7 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
     if (practice) {
         assert.match(html, /<textarea[^>]*data-typing-keyboard-input/);
         assert.doesNotMatch(html, /data-typing-kana|data-typing-romaji|typing-romaji\.js/);
+        assert.doesNotMatch(html, /class="typing-game__key-layout"/);
     } else {
         assert.match(html, /data-typing-kana hidden/);
         assert.match(html, /data-typing-romaji hidden/);
@@ -53,7 +54,12 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
     const guide = { hidden: true, replaceChildren(...children) { this.children = children; } };
     const control = () => ({ disabled: true, addEventListener(name, callback) { this[name] = callback; } });
     const keyboardInput = practice ? { ...control(), hidden: true, value: '',
-        focus() { this.focusCalls = (this.focusCalls ?? 0) + 1; }, blur() {}, setSelectionRange() {} } : undefined;
+        focus() { this.focusCalls = (this.focusCalls ?? 0) + 1; }, blur() {},
+        setSelectionRange(start, end, direction = 'none') {
+            Object.assign(this, { selectionStart: start, selectionEnd: end, selectionDirection: direction });
+        },
+    } : undefined;
+    const imeWarning = html.includes('data-typing-ime-warning') ? { textContent: '' } : undefined;
     const previous = control(), next = control();
     const counts = { typo: { textContent: '0' }, omission: { textContent: '0' }, extra: { textContent: '0' } };
     const prompt = { hidden: false }, clock = { textContent: '00:00' };
@@ -64,6 +70,7 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
         '[data-typing-text]': text, '[data-typing-kana]': kana, '[data-typing-romaji]': guide,
         '[data-typing-start]': prompt, '[data-typing-elapsed]': clock,
         '[data-typing-keyboard-input]': keyboardInput,
+        '[data-typing-ime-warning]': imeWarning,
         '[data-typing-previous]': previous, '[data-typing-next]': next,
         ...Object.fromEntries(Object.entries(counts).map(([key, cell]) => [`[data-typing-${key}]`, cell])),
         '[data-typing-save-status]': saveStatus, '[data-typing-save-retry]': retry,
@@ -120,7 +127,8 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
             querySelector: () => root, createElement: () => ({ style: {} }), createTextNode: value => value,
             addEventListener: (name, handler) => (handlers[name] ??= []).push(handler),
         },
-        setTimeout: callback => (timers.set(++timerId, callback), timerId), clearTimeout: id => timers.delete(id),
+        setTimeout: (callback, delay = 0) => (timers.set(++timerId, { callback, due: now + delay }), timerId),
+        clearTimeout: id => timers.delete(id),
         setInterval: callback => (intervals.set(++timerId, callback), timerId), clearInterval: id => intervals.delete(id),
     });
     scripts.forEach(script => vm.runInContext(script, context));
@@ -133,7 +141,8 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
     const advance = ms => { now += ms; };
     const restoreVisibility = () => handlers.visibilitychange.forEach(handler => handler());
     const flushTimers = () => {
-        for (const [id, callback] of timers) {
+        for (const [id, { callback, due }] of timers) {
+            if (due > now) continue;
             timers.delete(id);
             callback();
         }
@@ -141,7 +150,7 @@ function startGame(url, random, session = new Map(), reply, page = {}) {
     const enter = (value, options = {}) => { keyboardInput.value = value; keyboardInput.input(options); };
     return { questions: JSON.parse(questions), text, kana, guide, keyboardInput, prompt, clock, keys, timers, intervals, navigations,
         type, advance, restoreVisibility, data: root.dataset, romaji: browser.TypingRomaji, session, writes, requests,
-        resumeRequests, history, exit, retry, saveStatus, previous, next, counts, flushTimers, enter, url, scenario: page.scenario };
+        resumeRequests, history, exit, retry, saveStatus, previous, next, counts, imeWarning, flushTimers, enter, url, scenario: page.scenario };
 }
 
 const flushPromises = () => new Promise(resolve => setImmediate(resolve));
@@ -420,6 +429,151 @@ function pressEditorEnter(game, options = {}) {
     let prevented = false;
     game.keyboardInput.keydown?.({ key: 'Enter', code: 'Enter', preventDefault() { prevented = true; }, ...options });
     return prevented;
+}
+
+function commitIme(game, data, value, eventData = true) {
+    game.keyboardInput.compositionstart();
+    game.enter(value, { isComposing: true });
+    game.keyboardInput.compositionend(eventData ? { data } : {});
+    game.enter(value, eventData ? { data } : {});
+    game.flushTimers();
+}
+
+test('practice word accepts IME commits of 1 through 10 characters and accepts multiple commits', () => {
+    const game = startGame(practiceWords, 0.999);
+    game.type(' ');
+    let value = '';
+    for (let count = 1; count <= 10; count++) {
+        const commit = 'あ'.repeat(count);
+        game.keyboardInput.setSelectionRange(value.length, value.length);
+        value += commit;
+        commitIme(game, commit, value);
+        assert.equal(game.keyboardInput.value, value);
+        assert.equal(readProgress(game).practice.answers[0], value);
+        assert.equal(game.imeWarning.textContent, '');
+    }
+    assert.equal(value.length, 55);
+});
+
+test('practice word rejects overlong IME replacements and restores selection, counts and F5 data', async () => {
+    let game = startGame(practiceWords, 0.999);
+    game.type(' ');
+    const overlong = 'あ'.repeat(11);
+    const original = '新' + 'い'.repeat(12) + '聞';
+    game.enter(original);
+    game.keyboardInput.setSelectionRange(1, 13, 'backward');
+    const counts = Object.values(game.counts).map(cell => cell.textContent);
+    commitIme(game, overlong, '新' + overlong + '聞');
+    assert.equal(game.keyboardInput.value, original);
+    assert.deepEqual([game.keyboardInput.selectionStart, game.keyboardInput.selectionEnd, game.keyboardInput.selectionDirection], [1, 13, 'backward']);
+    assert.deepEqual(Object.values(game.counts).map(cell => cell.textContent), counts);
+    assert.equal(readProgress(game).practice.answers[0], original);
+    assert.equal(game.imeWarning.textContent, '一度に変換できる文字数は10文字までです。分けて入力してください。');
+
+    game = reloadGame(game);
+    await flushPromises();
+    assert.equal(game.keyboardInput.value, original);
+    game.keyboardInput.setSelectionRange(1, 1);
+    commitIme(game, overlong, original.slice(0, 1) + overlong + original.slice(1), false);
+    assert.equal(game.keyboardInput.value, original);
+    assert.equal(game.keyboardInput.selectionStart, 1);
+    assert.match(game.imeWarning.textContent, /10文字/);
+    commitIme(game, '語', '新語' + original.slice(1));
+    assert.equal(game.keyboardInput.value, '新語' + original.slice(1));
+    assert.equal(game.imeWarning.textContent, '');
+});
+
+test('rejected IME confirmation cannot finish practice word, even with a pending click', async () => {
+    const game = startGame(practiceWords, 0.999);
+    game.type(' ');
+    game.next.click();
+    game.flushTimers();
+    game.enter('学校');
+    game.keyboardInput.setSelectionRange(2, 2);
+    game.advance(1800);
+    game.keyboardInput.compositionstart();
+    game.enter('学校' + 'あ'.repeat(11), { isComposing: true });
+    assert.equal(pressEditorEnter(game, { isComposing: true }), false);
+    game.next.click();
+    game.keyboardInput.compositionend({ data: 'あ'.repeat(11) });
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    assert.equal(game.requests.length, 0);
+    assert.equal(game.text.textContent, '学校');
+    assert.equal(game.keyboardInput.value, '学校');
+    game.restoreVisibility();
+    assert.equal(game.data.elapsedMs, '1800');
+    assert.equal(pressEditorEnter(game), true);
+    game.flushTimers();
+    await flushPromises();
+    assert.equal(game.requests.length, 1);
+    assert.deepEqual(JSON.parse(JSON.parse(game.requests[0].options.body).answers), ['', '学校']);
+});
+
+test('practice long accepts an IME commit longer than ten characters', () => {
+    const game = startGame(new URL('http://localhost/typing/game?mode=practice&type=long&set=12'), 0.999);
+    game.type(' ');
+    commitIme(game, 'あ'.repeat(11), 'あ'.repeat(11));
+    assert.equal(game.keyboardInput.value, 'あ'.repeat(11));
+    assert.equal(readProgress(game).practice.answers[0], 'あ'.repeat(11));
+    assert.equal(game.imeWarning, undefined);
+});
+
+for (const [type, set] of [['word', 11], ['long', 12]]) {
+    test(`practice ${type} can go back when blurring the editor does not emit compositionend`, async () => {
+        const url = new URL(`http://localhost/typing/game?mode=practice&type=${type}&set=${set}`);
+        let game = startGame(url, 0.999);
+        game.type(' ');
+        const order = readProgress(game).order;
+        const [first, second] = order.map(index => game.questions[index].text);
+        game.enter(first + '!');
+        game.next.click();
+        game.flushTimers();
+        assert.equal(game.previous.disabled, false);
+        assert.equal(game.text.textContent, second);
+        game.enter(second);
+        game.keyboardInput.compositionstart();
+        game.enter(second + 'みかくてい', { isComposing: true });
+        game.previous.click();
+        game.flushTimers();
+        assert.equal(game.text.textContent, second);
+
+        game.advance(200);
+        game.flushTimers();
+        assert.equal(game.previous.disabled, true);
+        assert.equal(game.keyboardInput.value, first + '!');
+        assert.equal(game.counts.extra.textContent, '1');
+        assert.equal(game.keyboardInput.focusCalls, 3);
+        game.enter(first);
+        assert.equal(game.counts.extra.textContent, '0');
+        game.restoreVisibility();
+        assert.equal(game.data.elapsedMs, '200');
+        game.next.click();
+        game.flushTimers();
+        assert.equal(game.keyboardInput.value, second);
+
+        game = reloadGame(game);
+        await flushPromises();
+        assert.equal(game.text.textContent, second);
+        assert.equal(game.keyboardInput.value, second);
+        assert.deepEqual(readProgress(game).order, order);
+        game.previous.click();
+        game.flushTimers();
+        assert.equal(game.keyboardInput.value, first);
+        assert.equal(game.counts.extra.textContent, '0');
+        assert.equal(game.data.elapsedMs, '15250');
+        game.next.click();
+        game.flushTimers();
+        game.keyboardInput.compositionstart();
+        game.enter(second + 'みかくてい', { isComposing: true });
+        game.previous.click();
+        game.enter(second + '確定');
+        game.flushTimers();
+        assert.equal(game.text.textContent, first);
+        game.next.click();
+        game.flushTimers();
+        assert.equal(game.keyboardInput.value, second + '確定');
+    });
 }
 
 // 変換確定がkeydownより先に通知された場合も、同じEnterでは移動しない。

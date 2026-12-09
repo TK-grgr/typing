@@ -52,8 +52,9 @@
             <p role="status" data-typing-save-status hidden></p>
         </section>
 
-        {{-- ゲームではキーを案内し、実践ではキーボードを文章入力欄の背景に使う。 --}}
+        {{-- 実践は文章の視認性を優先し、背景キーを描画しない。共通のキー配列は再利用できるようゲーム側に保持する。 --}}
         <figure class="typing-game__keyboard" @if ($mode === 'game') role="img" aria-label="日本語配列を参考にした仮想キーボード。キーは空欄の表示専用です。" @endif>
+            @if ($mode === 'game')
             <div class="typing-game__key-layout" aria-hidden="true">
                 @foreach ($keyRows as $row)
                     @foreach ($row['keys'] as $index => $key)
@@ -80,7 +81,11 @@
                     </svg>
                 </span>
             </div>
+            @endif
             @if ($mode === 'practice')
+                @if ($questionType === 'word')
+                    <p class="typing-game__ime-warning" role="status" data-typing-ime-warning></p>
+                @endif
                 <textarea class="typing-game__keyboard-input" data-typing-keyboard-input lang="ja"
                     aria-label="解答を入力" aria-describedby="typing-game-question" maxlength="{{ \App\Support\TypingPractice::MAX_ANSWER_LENGTH }}"
                     autocomplete="off" autocapitalize="off" spellcheck="false" hidden></textarea>

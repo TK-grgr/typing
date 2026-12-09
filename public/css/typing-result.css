@@ -200,6 +200,43 @@
     padding-block: 6px;
 }
 
+/* 共通テーマに合わせてカード、区切り線、操作ボタンを着色する。 */
+body.dark.typing-result-page {
+    color-scheme: dark;
+    background: #1f1f1f;
+}
+
+body.dark .typing-result {
+    --result-border: #737b85;
+    color: #f4f5f6;
+}
+
+body.dark .typing-result__card {
+    background: #2f2f2f;
+}
+
+body.dark .typing-result__title,
+body.dark .typing-result__metric :is(dt, dd) {
+    border-bottom-color: var(--result-border);
+}
+
+body.dark .typing-result__metrics::after {
+    background: var(--result-border);
+}
+
+body.dark .typing-result__action {
+    background: #3a3a3a;
+    color: inherit;
+}
+
+body.dark .typing-result__action:hover {
+    background: #4b5660;
+}
+
+body.dark .typing-result__action:focus-visible {
+    outline-color: #cbe8ff;
+}
+
 @media (max-width: 900px) {
     .typing-result-page > .nav {
         flex-wrap: wrap;

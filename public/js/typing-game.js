@@ -120,7 +120,7 @@
     // 入力済み部分、残りのガイド、次に受け付けるキーの黄色表示を更新する。
     function render() {
         const done = document.createElement('span');
-        done.style.color = '#777';
+        done.className = 'typing-game__entered';
         done.textContent = state.typed.toUpperCase();
         const remaining = state.complete ? '' : state.remaining;
         guide.replaceChildren(done, document.createTextNode(remaining.toUpperCase()));
@@ -182,10 +182,49 @@
 
     // 実践では標準のIMEと編集操作を使い、確定済みの回答だけを集計・保存する。
     if (practice) {
+        const maxCompositionLength = 10;
+        const limitedComposition = identity.type === 'word';
+        const imeWarning = root.querySelector('[data-typing-ime-warning]');
+        let conversion;
         let composing = false;
         let settlingComposition = false;
         let pendingMove = 0;
         let flushTimer;
+        let compositionFallback;
+        const showImeWarning = message => {
+            if (imeWarning) imeWarning.textContent = message;
+        };
+        // 確定文字列が取得できない場合は、変換前の選択範囲の外側を除いて今回の入力を求める。
+        const insertedText = ({ value, start, end }) => {
+            const current = keyboardInput.value;
+            if (current === value) return '';
+            const before = value.slice(0, start);
+            const after = value.slice(end);
+            if (current.startsWith(before) && current.endsWith(after) && current.length >= before.length + after.length) {
+                return current.slice(before.length, current.length - after.length);
+            }
+            let left = 0, right = 0;
+            while (left < value.length && left < current.length && value[left] === current[left]) left++;
+            while (right < value.length - left && right < current.length - left &&
+                value[value.length - right - 1] === current[current.length - right - 1]) right++;
+            return current.slice(left, current.length - right);
+        };
+        const rejectLongConversion = () => {
+            if (!conversion) return false;
+            const previous = conversion;
+            conversion = undefined;
+            const committed = previous.data || previous.inputData || insertedText(previous);
+            if (Array.from(committed).length <= maxCompositionLength) {
+                if (committed || keyboardInput.value !== previous.value) showImeWarning('');
+                return false;
+            }
+            keyboardInput.value = previous.value;
+            if (pendingMove) keyboardInput.focus({ preventScroll: true });
+            keyboardInput.setSelectionRange(previous.start, previous.end, previous.direction);
+            pendingMove = 0;
+            showImeWarning(`一度に変換できる文字数は${maxCompositionLength}文字までです。分けて入力してください。`);
+            return true;
+        };
         const recordAnswer = () => {
             if (composing || abandoned || finished || startedAt === null) return;
             answers[order[questionIndex]] = keyboardInput.value;
@@ -198,6 +237,8 @@
             flushTimer = setTimeout(() => {
                 settlingComposition = false;
                 if (composing || abandoned || finished) return;
+                clearTimeout(compositionFallback);
+                if (rejectLongConversion()) return;
                 if (!pendingMove) {
                     recordAnswer();
                     return;
@@ -219,23 +260,56 @@
         const move = direction => {
             if (startedAt === null || finished || abandoned || pendingMove || questionIndex + direction < 0) return;
             pendingMove = direction;
-            if (composing) keyboardInput.blur();
+            if (composing) {
+                keyboardInput.blur();
+                if (composing) {
+                    // 変換終了が通知されない場合は、未確定部分を除いた最後の回答で移動する。
+                    compositionFallback = setTimeout(() => {
+                        if (!composing || abandoned || finished) return;
+                        keyboardInput.value = answers[order[questionIndex]];
+                        composing = false;
+                        flushMove();
+                    }, 150);
+                }
+            }
             flushMove();
         };
-        keyboardInput.addEventListener('compositionstart', () => { composing = true; });
-        keyboardInput.addEventListener('compositionend', () => {
+        keyboardInput.addEventListener('compositionstart', () => {
+            if (limitedComposition) {
+                conversion = { value: keyboardInput.value, start: keyboardInput.selectionStart,
+                    end: keyboardInput.selectionEnd, direction: keyboardInput.selectionDirection };
+            }
+            composing = true;
+        });
+        keyboardInput.addEventListener('compositionend', event => {
+            if (conversion) conversion.data = event?.data;
             composing = false;
             settlingComposition = true;
             flushMove();
         });
-        keyboardInput.addEventListener('input', event => { if (!event.isComposing) recordAnswer(); });
+        keyboardInput.addEventListener('input', event => {
+            if (event.isComposing) return;
+            if (conversion) {
+                conversion.inputData = event.data;
+                composing = false;
+                settlingComposition = true;
+                flushMove();
+                return;
+            }
+            if (composing && pendingMove) {
+                composing = false;
+                flushMove();
+            }
+            if (!composing) showImeWarning('');
+            recordAnswer();
+        });
         for (const name of ['copy', 'paste', 'drop']) {
             keyboardInput.addEventListener(name, event => event.preventDefault());
         }
         keyboardInput.addEventListener('beforeinput', event => {
             if (['insertFromPaste', 'insertFromDrop', 'insertFromYank'].includes(event.inputType)) event.preventDefault();
         });
-        if (identity.type === 'word') {
+        if (limitedComposition) {
             // IMEの確定と同じイベント処理中のEnterは進行に使わず、次の押下でボタンと同じ処理を呼ぶ。
             keyboardInput.addEventListener('keydown', event => {
                 if (event.key !== 'Enter' || !ready || startedAt === null || finished || abandoned || event.defaultPrevented ||
