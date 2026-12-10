@@ -23,7 +23,7 @@
                         <li><a href="{{ route('Profile.index') }}" >プロフィール</a></li>
                         <li><a href="{{ route('setting.edit') }}" >設定</a></li>
                         @if (Auth::check() && Auth::user()->role == 1)
-                        <li><a href="{{ route('admin.index') }}">設定/管理</a></li>
+                        <li><a href="{{ route('admin.index') }}">管理</a></li>
                         @endif
                         <li><a href="{{ route('logout') }}" 
                                 onclick="event.preventDefault(); if (confirm('ログアウトしますか？')) {document.getElementById('logout-form').submit();}"
