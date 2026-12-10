@@ -47,7 +47,11 @@
             <td>{{ $result->question->level === 1 ? '実践' : 'ゲーム' }}</td>
             <td>{{ $result->score }}</td>
             <td>{{ $result->correct }}</td>
+            @if ($result->question->level === 1)
+            <td> - </td>
+            @else
             <td>{{ $result->miss }}</td>
+            @endif
             <td>{{ $result->input_time }}</td>
             <td>{{ $result->created_at->format('Y/m/d') }}</td>
         </tr>
