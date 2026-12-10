@@ -44,6 +44,7 @@
         @foreach ($results as $result)
         <tr class="center-item">
             <td>{{ $result->question->title }}</td>
+            <td>{{ $result->question->level === 1 ? '実践' : 'ゲーム' }}</td>
             <td>{{ $result->score }}</td>
             <td>{{ $result->correct }}</td>
             <td>{{ $result->miss }}</td>

@@ -17,6 +17,7 @@ class ResultController extends Controller
         $direction = $request->get('direction', 'desc');
 
         $allowedColumns = [
+            'level',
             'score',
             'correct',
             'miss',
@@ -25,6 +26,7 @@ class ResultController extends Controller
         ];
 
         $sortableColumns = [
+            'level' => 'タイピングタイプ',
             'score' => 'スコア',
             'correct' => '入力数',
             'miss' => 'ミス数',
@@ -35,8 +37,14 @@ class ResultController extends Controller
             $sort = 'created_at';
         }
 
-        $results = Result::with(['user','question'])->where('user_id', Auth::id())->orderBy(
-        $sort,$direction)->get();
+        $query = Result::with(['user', 'question'])->join('questions', 'results.question_id', '=', 'questions.id')->where('results.user_id', Auth::id());
+        if ($sort === 'level') {
+            $query->orderBy('questions.level', $direction);
+        } else {
+            $query->orderBy("results.$sort", $direction);
+        }
+
+    $results = $query->select('results.*')->get();
         return view('result.index',compact('results','sort','direction','sortableColumns'));
         
     }
