@@ -5,7 +5,7 @@
     <div class="admin-tabs">
         <a class="admin-tab" href={{ route('admin.index') }}>ユーザー管理</a>
         <a class="admin-tab" href="{{ route('questions.index') }}">タイピングメニュー管理</a>
-        <a class="admin-tab active" href="{{ route('contact.index') }}">意見・要望管理</a>
+        <a class="admin-tab active" href="{{ route('contact.index') }}">バグ報告・要望管理</a>
     </div>
     <h2>意見・要望管理</h2>
     <table class="admin-table">
