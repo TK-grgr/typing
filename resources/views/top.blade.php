@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Auth;
     <link rel="stylesheet" href="home-style.css">
 </head>
 <body>
+    @if(session('message'))
+        <div class="success-message">
+            {{ session('message') }}
+        </div>
+    @endif
     <a href="{{ route('Profile.index') }}" class="profi">{{ $name }}</a>
     <div class="b1">
         <button class="b1-main" onclick="location.href='{{ route('typing.select') }}'">タイピング</button>
