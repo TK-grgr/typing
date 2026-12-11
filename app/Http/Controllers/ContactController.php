@@ -69,6 +69,10 @@ class ContactController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+         $contact = Contact::findOrFail($id);
+
+        $contact->delete();
+        $contacts = Contact::with(['user'])->get();
+    return redirect()->route('contact.index',compact('contacts'))->with('success','削除しました');
     }
 }
