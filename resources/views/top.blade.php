@@ -8,15 +8,20 @@ use Illuminate\Support\Facades\Auth;
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="home-style.css">
-    <title>仮</title>
 </head>
 <body>
+    @if(session('message'))
+        <div class="success-message">
+            {{ session('message') }}
+        </div>
+    @endif
     <a href="{{ route('Profile.index') }}" class="profi">{{ $name }}</a>
     <div class="b1">
         <button class="b1-main" onclick="location.href='{{ route('typing.select') }}'">タイピング</button>
         <button class="b1-sab" onclick="location.href='{{ route('Rank.index') }}'">🏆</button>
     </div>
     <button class="b2"onclick="location.href='{{ route('questions.create') }}'">メニュー作成</button>
+    <button class="b2"onclick="location.href='{{ route('contact.create') }}'">バグ報告・要望</button>
     @if (Auth::check() && Auth::user()->role == 1)
     <button class="b2"onclick="location.href='{{ route('admin.index') }}'">設定・管理</button>
     @endif

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\ContactController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LogInController;
 use App\Http\Controllers\PasswordResetController;
@@ -53,6 +54,7 @@ Route::resource('Rank',RankController::class);
 Route::resource('/Profile',ProfileController::class);
 Route::resource('admin',AdminController::class);
 Route::resource('questions',QuestionController::class);
+Route::resource('contact',ContactController::class);
 
     // ログイン済みの利用者向けに、タイピングの選択・出題・再開・成績表示と保存を提供する。
     Route::get('/typing', [TypingController::class, 'select'])->name('typing.select');
